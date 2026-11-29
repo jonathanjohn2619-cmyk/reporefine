@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: reporefine-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DEMO_MODE
+        value: "true"
+      - key: DATABASE_URL
+        value: sqlite:////tmp/reporefine.db
+      - key: CORS_ORIGIN_REGEX
+        value: "^https://[a-zA-Z0-9-]+\\.vercel\\.app$"
