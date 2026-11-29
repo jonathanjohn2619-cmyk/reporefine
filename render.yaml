@@ -10,7 +10,7 @@ services:
       - key: PYTHON_VERSION
         value: 3.12.8
       - key: DEMO_MODE
-        value: "true"
+        value: "false"
       - key: DATABASE_URL
         value: sqlite:////tmp/reporefine.db
       - key: CORS_ORIGIN_REGEX
