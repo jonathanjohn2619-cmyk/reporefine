@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node
+**/node_modules/
+**/dist/
+
+# Android
+**/.gradle/
+**/local.properties
+**/android/app/build/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Local databases
+*.db
+*.sqlite3

@@ -1,0 +1,837 @@
+[2026-11-26 10:20:14] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-26 10:20:14] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-26 10:20:14] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-26 10:20:14] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-26 10:20:15] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-26 10:20:15] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-26 10:20:15] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-26 10:20:15] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-26 10:20:15] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:20:15] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:20:15] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-26 10:20:15] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:20:16] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:20:16] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-26 10:20:16] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:20:17] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:20:17] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-26 10:20:17] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:20:17] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:20:17] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-26 10:20:17] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:20:18] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:20:18] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-26 10:20:18] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:20:19] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:20:19] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-26 10:20:19] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-26 10:20:19] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-26 10:20:19] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\1
+[2026-11-26 10:20:19] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-26 10:20:19] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-14\test_pipeline_reverts_and_retr0\broken_test_repo
+[2026-11-26 10:20:19] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 0, Avg CC: 1.0
+[2026-11-26 10:20:19] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-26 10:20:20] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 1, Low Confidence: False)
+[2026-11-26 10:20:20] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-26 10:20:20] [INFO] [Project reporefine.pipeline] Discovered 0 candidate code smells to refactor.
+[2026-11-26 10:20:20] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-26 10:20:20] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 1.0, 'long_function_count': 0, 'remaining_smells': 0}
+[2026-11-26 10:20:20] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-26 10:20:20] [ERROR] [Project reporefine.pipeline] Pipeline crashed for project 1: [WinError 183] Cannot create a file when that file already exists: 'data\\outputs\\1\\tests'
+Traceback (most recent call last):
+  File "C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\pipeline.py", line 395, in run_pipeline
+    shutil.copytree(item, dest, ignore=shutil.ignore_patterns("*.orig"))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jonat_2gwieos\AppData\Local\Python\pythoncore-3.15-64\Lib\shutil.py", line 654, in copytree
+    return _copytree(entries=entries, src=src, dst=dst, symlinks=symlinks,
+                     ignore=ignore, copy_function=copy_function,
+                     ignore_dangling_symlinks=ignore_dangling_symlinks,
+                     dirs_exist_ok=dirs_exist_ok)
+  File "C:\Users\jonat_2gwieos\AppData\Local\Python\pythoncore-3.15-64\Lib\shutil.py", line 552, in _copytree
+    os.makedirs(dst, exist_ok=dirs_exist_ok)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 254, in makedirs
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'data\\outputs\\1\\tests'
+[2026-11-26 10:20:20] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-26 10:20:20] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-14\test_pipeline_failing_baseline0\failing_baseline_repo
+[2026-11-26 10:20:20] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 0, Avg CC: 1.0
+[2026-11-26 10:20:20] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-26 10:20:21] [ERROR] [Project reporefine.pipeline] Baseline tests failed prior to refactoring: F
+================================== FAILURES ===================================
+______________________________ test_should_pass _______________________________
+
+    def test_should_pass():
+>       assert broken() is True
+E       assert False is True
+E        +  where False = broken()
+
+tests\test_app.py:6: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_app.py::test_should_pass - assert False is True
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.09s. Aborting pipeline to preserve repository integrity.
+[2026-11-26 10:27:55] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-26 10:27:55] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-26 10:27:55] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-26 10:27:55] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-26 10:27:55] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-26 10:27:55] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-26 10:27:55] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-26 10:27:55] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-26 10:27:55] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:27:56] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:27:56] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-26 10:27:56] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:27:57] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:27:57] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-26 10:27:57] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:27:57] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:27:57] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-26 10:27:57] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:27:58] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:27:58] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-26 10:27:58] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:27:58] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:27:58] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-26 10:27:58] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:27:59] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:27:59] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-26 10:27:59] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-26 10:27:59] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-26 10:27:59] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\1
+[2026-11-26 10:27:59] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-26 10:27:59] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-15\test_pipeline_reverts_and_retr0\broken_test_repo
+[2026-11-26 10:27:59] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 1, Avg CC: 1.0
+[2026-11-26 10:27:59] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-26 10:28:00] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 1, Low Confidence: False)
+[2026-11-26 10:28:00] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-26 10:28:00] [INFO] [Project reporefine.pipeline] Discovered 1 candidate code smells to refactor.
+[2026-11-26 10:28:00] [INFO] [Project reporefine.pipeline] [1/1] Refactoring too_many_parameters in calc.py (compute_score at lines 1-2)
+[2026-11-26 10:28:00] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:28:01] [WARNING] [Project reporefine.pipeline]   [✗] Attempt 1 FAILED tests. Reverting and diagnosing error...
+[2026-11-26 10:28:01] [INFO] [Project reporefine.pipeline]   Attempt 2/3...
+[2026-11-26 10:28:01] [INFO] [Project reporefine.pipeline]   [✓] Attempt 2 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:28:01] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-26 10:28:01] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 1.0, 'long_function_count': 0, 'remaining_smells': 1}
+[2026-11-26 10:28:01] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-26 10:28:01] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 1, Rejected: 0. Output saved in data\outputs\1
+[2026-11-26 10:28:02] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-26 10:28:02] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-15\test_pipeline_failing_baseline0\failing_baseline_repo
+[2026-11-26 10:28:02] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 0, Avg CC: 1.0
+[2026-11-26 10:28:02] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-26 10:28:02] [ERROR] [Project reporefine.pipeline] Baseline tests failed prior to refactoring: F
+================================== FAILURES ===================================
+______________________________ test_should_pass _______________________________
+
+    def test_should_pass():
+>       assert broken() is True
+E       assert False is True
+E        +  where False = broken()
+
+tests\test_app.py:6: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_app.py::test_should_pass - assert False is True
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.09s. Aborting pipeline to preserve repository integrity.
+[2026-11-26 10:28:02] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-26 10:28:02] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-26 10:28:03] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-26 10:28:03] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-26 10:28:03] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-26 10:28:03] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-26 10:28:03] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-26 10:28:03] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-26 10:28:03] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:28:04] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:28:04] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-26 10:28:04] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:28:05] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:28:05] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-26 10:28:05] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:28:05] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:28:05] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-26 10:28:05] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:28:06] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:28:06] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-26 10:28:06] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:28:07] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:28:07] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-26 10:28:07] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:28:07] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:28:07] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-26 10:28:07] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-26 10:28:07] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-26 10:28:07] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\1
+[2026-11-26 10:29:25] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-26 10:29:25] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-26 10:29:25] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-26 10:29:25] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-26 10:29:26] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-26 10:29:26] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-26 10:29:26] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-26 10:29:26] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-26 10:29:26] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:27] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:27] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-26 10:29:27] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:27] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:27] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-26 10:29:27] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:28] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:28] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-26 10:29:28] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:28] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:28] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-26 10:29:28] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:29] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:29] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-26 10:29:29] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:29] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:29] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-26 10:29:29] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-26 10:29:29] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-26 10:29:29] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\1
+[2026-11-26 10:29:30] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-26 10:29:30] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-16\test_pipeline_reverts_and_retr0\broken_test_repo
+[2026-11-26 10:29:30] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 1, Avg CC: 1.0
+[2026-11-26 10:29:30] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-26 10:29:30] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 1, Low Confidence: False)
+[2026-11-26 10:29:30] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-26 10:29:30] [INFO] [Project reporefine.pipeline] Discovered 1 candidate code smells to refactor.
+[2026-11-26 10:29:30] [INFO] [Project reporefine.pipeline] [1/1] Refactoring too_many_parameters in calc.py (compute_score at lines 1-2)
+[2026-11-26 10:29:30] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:31] [WARNING] [Project reporefine.pipeline]   [✗] Attempt 1 FAILED tests. Reverting and diagnosing error...
+[2026-11-26 10:29:31] [INFO] [Project reporefine.pipeline]   Attempt 2/3...
+[2026-11-26 10:29:31] [INFO] [Project reporefine.pipeline]   [✓] Attempt 2 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:31] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-26 10:29:31] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 1.0, 'long_function_count': 0, 'remaining_smells': 1}
+[2026-11-26 10:29:31] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-26 10:29:31] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 1, Rejected: 0. Output saved in data\outputs\1
+[2026-11-26 10:29:32] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-26 10:29:32] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-16\test_pipeline_failing_baseline0\failing_baseline_repo
+[2026-11-26 10:29:32] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 0, Avg CC: 1.0
+[2026-11-26 10:29:32] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-26 10:29:32] [ERROR] [Project reporefine.pipeline] Baseline tests failed prior to refactoring: F
+================================== FAILURES ===================================
+______________________________ test_should_pass _______________________________
+
+    def test_should_pass():
+>       assert broken() is True
+E       assert False is True
+E        +  where False = broken()
+
+tests\test_app.py:6: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_app.py::test_should_pass - assert False is True
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.06s. Aborting pipeline to preserve repository integrity.
+[2026-11-26 10:29:32] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 2
+[2026-11-26 10:29:32] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-26 10:29:33] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-26 10:29:33] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-26 10:29:33] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-26 10:29:33] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-26 10:29:34] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-26 10:29:34] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-26 10:29:34] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:34] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:34] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-26 10:29:34] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:35] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:35] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-26 10:29:35] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:36] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:36] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-26 10:29:36] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:36] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:36] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-26 10:29:36] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:37] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:37] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-26 10:29:37] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:29:38] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:29:38] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-26 10:29:38] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-26 10:29:38] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\2...
+[2026-11-26 10:29:38] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\2
+[2026-11-26 10:35:47] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 3
+[2026-11-26 10:35:47] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-26 10:35:47] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-26 10:35:47] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-26 10:35:48] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-26 10:35:48] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-26 10:35:48] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-26 10:35:48] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-26 10:35:48] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:35:49] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:35:49] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-26 10:35:49] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:35:50] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:35:50] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-26 10:35:50] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:35:50] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:35:50] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-26 10:35:50] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:35:51] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:35:51] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-26 10:35:51] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:35:52] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:35:52] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-26 10:35:52] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-26 10:35:52] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-26 10:35:52] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-26 10:35:52] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-26 10:35:52] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\3...
+[2026-11-26 10:35:52] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\3
+[2026-11-27 13:33:43] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 4
+[2026-11-27 13:33:43] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-27 13:33:43] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-27 13:33:43] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:33:44] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-27 13:33:44] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-27 13:33:44] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-27 13:33:44] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-27 13:33:44] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:33:45] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:33:45] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-27 13:33:45] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:33:46] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:33:46] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-27 13:33:46] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:33:47] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:33:47] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-27 13:33:47] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:33:47] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:33:47] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-27 13:33:47] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:33:48] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:33:48] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-27 13:33:48] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:33:49] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:33:49] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-27 13:33:49] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-27 13:33:49] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\4...
+[2026-11-27 13:33:49] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\4
+[2026-11-27 13:36:20] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-27 13:36:20] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-27 13:36:20] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-27 13:36:20] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:36:20] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-27 13:36:20] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-27 13:36:20] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-27 13:36:20] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-27 13:36:20] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:21] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:21] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-27 13:36:21] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:21] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:21] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-27 13:36:21] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:22] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:22] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-27 13:36:22] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:23] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:23] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-27 13:36:23] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:23] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:23] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-27 13:36:23] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:24] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:24] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-27 13:36:24] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-27 13:36:24] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-27 13:36:24] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\1
+[2026-11-27 13:36:24] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-27 13:36:24] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-26\test_pipeline_reverts_and_retr0\broken_test_repo
+[2026-11-27 13:36:24] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 1, Avg CC: 1.0
+[2026-11-27 13:36:24] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:36:25] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 1, Low Confidence: False)
+[2026-11-27 13:36:25] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-27 13:36:25] [INFO] [Project reporefine.pipeline] Discovered 1 candidate code smells to refactor.
+[2026-11-27 13:36:25] [INFO] [Project reporefine.pipeline] [1/1] Refactoring too_many_parameters in calc.py (compute_score at lines 1-2)
+[2026-11-27 13:36:25] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:26] [WARNING] [Project reporefine.pipeline]   [✗] Attempt 1 FAILED tests. Reverting and diagnosing error...
+[2026-11-27 13:36:26] [INFO] [Project reporefine.pipeline]   Attempt 2/3...
+[2026-11-27 13:36:27] [INFO] [Project reporefine.pipeline]   [✓] Attempt 2 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:27] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-27 13:36:27] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 1.0, 'long_function_count': 0, 'remaining_smells': 1}
+[2026-11-27 13:36:27] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-27 13:36:27] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 1, Rejected: 0. Output saved in data\outputs\1
+[2026-11-27 13:36:27] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-27 13:36:27] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-26\test_pipeline_failing_baseline0\failing_baseline_repo
+[2026-11-27 13:36:27] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 0, Avg CC: 1.0
+[2026-11-27 13:36:27] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:36:28] [ERROR] [Project reporefine.pipeline] Baseline tests failed prior to refactoring: F
+================================== FAILURES ===================================
+______________________________ test_should_pass _______________________________
+
+    def test_should_pass():
+>       assert broken() is True
+E       assert False is True
+E        +  where False = broken()
+
+tests\test_app.py:6: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_app.py::test_should_pass - assert False is True
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.12s. Aborting pipeline to preserve repository integrity.
+[2026-11-27 13:36:28] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 5
+[2026-11-27 13:36:28] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-27 13:36:28] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-27 13:36:28] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:36:28] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-27 13:36:28] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-27 13:36:28] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-27 13:36:28] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-27 13:36:28] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:29] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:29] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-27 13:36:29] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:30] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:30] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-27 13:36:30] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:31] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:31] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-27 13:36:31] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:31] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:31] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-27 13:36:31] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:32] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:32] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-27 13:36:32] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:36:33] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:36:33] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-27 13:36:33] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-27 13:36:33] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\5...
+[2026-11-27 13:36:33] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\5
+[2026-11-27 13:38:19] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-27 13:38:19] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-27 13:38:19] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-27 13:38:19] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:38:20] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-27 13:38:20] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-27 13:38:20] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-27 13:38:20] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-27 13:38:20] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:38:21] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:38:21] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-27 13:38:21] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:38:22] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:38:22] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-27 13:38:22] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:38:22] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:38:22] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-27 13:38:22] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:38:23] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:38:23] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-27 13:38:23] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:38:24] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:38:24] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-27 13:38:24] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:38:24] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:38:24] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-27 13:38:24] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-27 13:38:24] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-27 13:38:24] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\1
+[2026-11-27 13:38:24] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-27 13:38:24] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-27\test_pipeline_reverts_and_retr0\broken_test_repo
+[2026-11-27 13:38:24] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 1, Avg CC: 1.0
+[2026-11-27 13:38:24] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:38:25] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 1, Low Confidence: False)
+[2026-11-27 13:38:25] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-27 13:38:25] [INFO] [Project reporefine.pipeline] Discovered 1 candidate code smells to refactor.
+[2026-11-27 13:38:25] [INFO] [Project reporefine.pipeline] [1/1] Refactoring too_many_parameters in calc.py (compute_score at lines 1-2)
+[2026-11-27 13:38:25] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:38:26] [WARNING] [Project reporefine.pipeline]   [✗] Attempt 1 FAILED tests. Reverting and diagnosing error...
+[2026-11-27 13:38:26] [INFO] [Project reporefine.pipeline]   Attempt 2/3...
+[2026-11-27 13:38:27] [INFO] [Project reporefine.pipeline]   [✓] Attempt 2 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:38:27] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-27 13:38:27] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 1.0, 'long_function_count': 0, 'remaining_smells': 1}
+[2026-11-27 13:38:27] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-27 13:38:27] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 1, Rejected: 0. Output saved in data\outputs\1
+[2026-11-27 13:38:27] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-27 13:38:27] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-27\test_pipeline_failing_baseline0\failing_baseline_repo
+[2026-11-27 13:38:27] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 0, Avg CC: 1.0
+[2026-11-27 13:38:27] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:38:27] [ERROR] [Project reporefine.pipeline] Baseline tests failed prior to refactoring: F
+================================== FAILURES ===================================
+______________________________ test_should_pass _______________________________
+
+    def test_should_pass():
+>       assert broken() is True
+E       assert False is True
+E        +  where False = broken()
+
+tests\test_app.py:6: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_app.py::test_should_pass - assert False is True
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.07s. Aborting pipeline to preserve repository integrity.
+[2026-11-27 13:39:01] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-27 13:39:01] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-27 13:39:01] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-27 13:39:01] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:39:02] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-27 13:39:02] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-27 13:39:02] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-27 13:39:02] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-27 13:39:02] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:02] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:02] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-27 13:39:02] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:03] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:03] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-27 13:39:03] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:04] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:04] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-27 13:39:04] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:04] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:04] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-27 13:39:04] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:05] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:05] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-27 13:39:05] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:05] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:05] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-27 13:39:05] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-27 13:39:05] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-27 13:39:06] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\1
+[2026-11-27 13:39:06] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-27 13:39:06] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-28\test_pipeline_reverts_and_retr0\broken_test_repo
+[2026-11-27 13:39:06] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 1, Avg CC: 1.0
+[2026-11-27 13:39:06] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:39:07] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 1, Low Confidence: False)
+[2026-11-27 13:39:07] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-27 13:39:07] [INFO] [Project reporefine.pipeline] Discovered 1 candidate code smells to refactor.
+[2026-11-27 13:39:07] [INFO] [Project reporefine.pipeline] [1/1] Refactoring too_many_parameters in calc.py (compute_score at lines 1-2)
+[2026-11-27 13:39:07] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:07] [WARNING] [Project reporefine.pipeline]   [✗] Attempt 1 FAILED tests. Reverting and diagnosing error...
+[2026-11-27 13:39:07] [INFO] [Project reporefine.pipeline]   Attempt 2/3...
+[2026-11-27 13:39:08] [INFO] [Project reporefine.pipeline]   [✓] Attempt 2 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:08] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-27 13:39:08] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 1.0, 'long_function_count': 0, 'remaining_smells': 1}
+[2026-11-27 13:39:08] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-27 13:39:08] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 1, Rejected: 0. Output saved in data\outputs\1
+[2026-11-27 13:39:08] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-27 13:39:08] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-28\test_pipeline_failing_baseline0\failing_baseline_repo
+[2026-11-27 13:39:08] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 0, Avg CC: 1.0
+[2026-11-27 13:39:08] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:39:09] [ERROR] [Project reporefine.pipeline] Baseline tests failed prior to refactoring: F
+================================== FAILURES ===================================
+______________________________ test_should_pass _______________________________
+
+    def test_should_pass():
+>       assert broken() is True
+E       assert False is True
+E        +  where False = broken()
+
+tests\test_app.py:6: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_app.py::test_should_pass - assert False is True
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.12s. Aborting pipeline to preserve repository integrity.
+[2026-11-27 13:39:09] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 6
+[2026-11-27 13:39:09] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-27 13:39:09] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-27 13:39:09] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:39:10] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-27 13:39:10] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-27 13:39:10] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-27 13:39:10] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-27 13:39:10] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:11] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:11] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-27 13:39:11] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:11] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:11] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-27 13:39:11] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:12] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:12] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-27 13:39:12] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:13] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:13] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-27 13:39:13] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:13] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:13] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-27 13:39:13] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:39:14] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:39:14] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-27 13:39:14] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-27 13:39:14] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\6...
+[2026-11-27 13:39:14] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\6
+[2026-11-27 13:39:59] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-27 13:39:59] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-27 13:39:59] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-27 13:39:59] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:40:00] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-27 13:40:00] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-27 13:40:00] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-27 13:40:00] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-27 13:40:00] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:00] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:00] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-27 13:40:00] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:01] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:01] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-27 13:40:01] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:02] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:02] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-27 13:40:02] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:02] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:02] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-27 13:40:02] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:03] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:03] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-27 13:40:03] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:03] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:03] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-27 13:40:03] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-27 13:40:03] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-27 13:40:03] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\1
+[2026-11-27 13:40:04] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-27 13:40:04] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-29\test_pipeline_reverts_and_retr0\broken_test_repo
+[2026-11-27 13:40:04] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 1, Avg CC: 1.0
+[2026-11-27 13:40:04] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:40:04] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 1, Low Confidence: False)
+[2026-11-27 13:40:04] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-27 13:40:04] [INFO] [Project reporefine.pipeline] Discovered 1 candidate code smells to refactor.
+[2026-11-27 13:40:04] [INFO] [Project reporefine.pipeline] [1/1] Refactoring too_many_parameters in calc.py (compute_score at lines 1-2)
+[2026-11-27 13:40:04] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:05] [WARNING] [Project reporefine.pipeline]   [✗] Attempt 1 FAILED tests. Reverting and diagnosing error...
+[2026-11-27 13:40:05] [INFO] [Project reporefine.pipeline]   Attempt 2/3...
+[2026-11-27 13:40:06] [INFO] [Project reporefine.pipeline]   [✓] Attempt 2 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:06] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-27 13:40:06] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 1.0, 'long_function_count': 0, 'remaining_smells': 1}
+[2026-11-27 13:40:06] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-27 13:40:06] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 1, Rejected: 0. Output saved in data\outputs\1
+[2026-11-27 13:40:06] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-27 13:40:06] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-29\test_pipeline_failing_baseline0\failing_baseline_repo
+[2026-11-27 13:40:06] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 0, Avg CC: 1.0
+[2026-11-27 13:40:06] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:40:07] [ERROR] [Project reporefine.pipeline] Baseline tests failed prior to refactoring: F
+================================== FAILURES ===================================
+______________________________ test_should_pass _______________________________
+
+    def test_should_pass():
+>       assert broken() is True
+E       assert False is True
+E        +  where False = broken()
+
+tests\test_app.py:6: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_app.py::test_should_pass - assert False is True
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.08s. Aborting pipeline to preserve repository integrity.
+[2026-11-27 13:40:07] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 7
+[2026-11-27 13:40:07] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-27 13:40:07] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-27 13:40:07] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-27 13:40:08] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-27 13:40:08] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-27 13:40:08] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-27 13:40:08] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-27 13:40:08] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:09] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:09] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-27 13:40:09] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:09] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:09] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-27 13:40:09] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:10] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:10] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-27 13:40:10] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:11] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:11] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-27 13:40:11] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:11] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:11] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-27 13:40:11] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-27 13:40:12] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-27 13:40:12] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-27 13:40:12] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-27 13:40:12] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\7...
+[2026-11-27 13:40:12] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\7
+[2026-11-28 14:33:38] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-28 14:33:38] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-28 14:33:38] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-28 14:33:38] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-28 14:33:39] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-28 14:33:39] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-28 14:33:39] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-28 14:33:39] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-28 14:33:39] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:39] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:39] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-28 14:33:39] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:40] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:40] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-28 14:33:40] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:41] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:41] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-28 14:33:41] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:41] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:41] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-28 14:33:41] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:42] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:42] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-28 14:33:42] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:42] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:42] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-28 14:33:42] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-28 14:33:42] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-28 14:33:42] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\1
+[2026-11-28 14:33:43] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-28 14:33:43] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-33\test_pipeline_reverts_and_retr0\broken_test_repo
+[2026-11-28 14:33:43] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 1, Avg CC: 1.0
+[2026-11-28 14:33:43] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-28 14:33:43] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 1, Low Confidence: False)
+[2026-11-28 14:33:43] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-28 14:33:43] [INFO] [Project reporefine.pipeline] Discovered 1 candidate code smells to refactor.
+[2026-11-28 14:33:43] [INFO] [Project reporefine.pipeline] [1/1] Refactoring too_many_parameters in calc.py (compute_score at lines 1-2)
+[2026-11-28 14:33:43] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:44] [WARNING] [Project reporefine.pipeline]   [✗] Attempt 1 FAILED tests. Reverting and diagnosing error...
+[2026-11-28 14:33:44] [INFO] [Project reporefine.pipeline]   Attempt 2/3...
+[2026-11-28 14:33:45] [INFO] [Project reporefine.pipeline]   [✓] Attempt 2 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:45] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-28 14:33:45] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 1.0, 'long_function_count': 0, 'remaining_smells': 1}
+[2026-11-28 14:33:45] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-28 14:33:45] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 1, Rejected: 0. Output saved in data\outputs\1
+[2026-11-28 14:33:45] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-28 14:33:45] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-33\test_pipeline_failing_baseline0\failing_baseline_repo
+[2026-11-28 14:33:45] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 0, Avg CC: 1.0
+[2026-11-28 14:33:45] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-28 14:33:46] [ERROR] [Project reporefine.pipeline] Baseline tests failed prior to refactoring: F
+================================== FAILURES ===================================
+______________________________ test_should_pass _______________________________
+
+    def test_should_pass():
+>       assert broken() is True
+E       assert False is True
+E        +  where False = broken()
+
+tests\test_app.py:6: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_app.py::test_should_pass - assert False is True
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.09s. Aborting pipeline to preserve repository integrity.
+[2026-11-28 14:33:46] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 8
+[2026-11-28 14:33:46] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-28 14:33:46] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-28 14:33:46] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-28 14:33:47] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-28 14:33:47] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-28 14:33:47] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-28 14:33:47] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-28 14:33:47] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:47] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:47] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-28 14:33:47] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:48] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:48] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-28 14:33:48] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:49] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:49] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-28 14:33:49] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:49] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:49] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-28 14:33:49] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:50] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:50] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-28 14:33:50] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:33:51] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:33:51] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-28 14:33:51] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-28 14:33:51] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\8...
+[2026-11-28 14:33:51] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\8
+[2026-11-28 14:34:14] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-28 14:34:14] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-28 14:34:14] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-28 14:34:14] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-28 14:34:15] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-28 14:34:15] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-28 14:34:15] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-28 14:34:15] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-28 14:34:15] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:16] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:16] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-28 14:34:16] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:16] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:16] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-28 14:34:16] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:17] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:17] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-28 14:34:17] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:17] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:17] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-28 14:34:17] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:18] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:18] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-28 14:34:18] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\1
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-34\test_pipeline_reverts_and_retr0\broken_test_repo
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 1, Avg CC: 1.0
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 1, Low Confidence: False)
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline] Discovered 1 candidate code smells to refactor.
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline] [1/1] Refactoring too_many_parameters in calc.py (compute_score at lines 1-2)
+[2026-11-28 14:34:19] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:20] [WARNING] [Project reporefine.pipeline]   [✗] Attempt 1 FAILED tests. Reverting and diagnosing error...
+[2026-11-28 14:34:20] [INFO] [Project reporefine.pipeline]   Attempt 2/3...
+[2026-11-28 14:34:21] [INFO] [Project reporefine.pipeline]   [✓] Attempt 2 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:21] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-28 14:34:21] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 1.0, 'long_function_count': 0, 'remaining_smells': 1}
+[2026-11-28 14:34:21] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\1...
+[2026-11-28 14:34:21] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 1, Rejected: 0. Output saved in data\outputs\1
+[2026-11-28 14:34:21] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 1
+[2026-11-28 14:34:21] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\AppData\Local\Temp\pytest-of-jonat_2gwieos\pytest-34\test_pipeline_failing_baseline0\failing_baseline_repo
+[2026-11-28 14:34:21] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 0, Avg CC: 1.0
+[2026-11-28 14:34:21] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-28 14:34:22] [ERROR] [Project reporefine.pipeline] Baseline tests failed prior to refactoring: F
+================================== FAILURES ===================================
+______________________________ test_should_pass _______________________________
+
+    def test_should_pass():
+>       assert broken() is True
+E       assert False is True
+E        +  where False = broken()
+
+tests\test_app.py:6: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_app.py::test_should_pass - assert False is True
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.08s. Aborting pipeline to preserve repository integrity.
+[2026-11-28 14:34:22] [INFO] [Project reporefine.pipeline] Starting RepoRefine Pipeline for Project ID: 9
+[2026-11-28 14:34:22] [INFO] [Project reporefine.pipeline] [Stage 1/5] Analysing repository: C:\Users\jonat_2gwieos\OneDrive\Desktop\reporefine\backend\sample_repo
+[2026-11-28 14:34:22] [INFO] [Project reporefine.pipeline] Analysis complete. Total smells: 6, Avg CC: 4.33
+[2026-11-28 14:34:22] [INFO] [Project reporefine.pipeline] [Stage 2/5] Creating working copy and validating baseline tests...
+[2026-11-28 14:34:23] [INFO] [Project reporefine.pipeline] Baseline validated successfully. (Tests: 5, Low Confidence: False)
+[2026-11-28 14:34:23] [INFO] [Project reporefine.pipeline] [Stage 3/5] Starting autonomous refactoring loop...
+[2026-11-28 14:34:23] [INFO] [Project reporefine.pipeline] Discovered 6 candidate code smells to refactor.
+[2026-11-28 14:34:23] [INFO] [Project reporefine.pipeline] [1/6] Refactoring duplicate_code in duplicate_module_a.py (filter_and_scale_metrics at lines 5-12)
+[2026-11-28 14:34:23] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:24] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:24] [INFO] [Project reporefine.pipeline] [2/6] Refactoring duplicate_code in duplicate_module_b.py (filter_and_scale_data at lines 5-12)
+[2026-11-28 14:34:24] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:24] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:24] [INFO] [Project reporefine.pipeline] [3/6] Refactoring deep_nesting in processor.py (deeply_nested_parser at lines 10-22)
+[2026-11-28 14:34:24] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:25] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:25] [INFO] [Project reporefine.pipeline] [4/6] Refactoring long_function in calculator.py (long_calculation at lines 5-52)
+[2026-11-28 14:34:25] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:26] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:26] [INFO] [Project reporefine.pipeline] [5/6] Refactoring high_complexity in calculator.py (complex_decision_matrix at lines 55-80)
+[2026-11-28 14:34:26] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:26] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:26] [INFO] [Project reporefine.pipeline] [6/6] Refactoring too_many_parameters in processor.py (execute_with_too_many_arguments at lines 5-7)
+[2026-11-28 14:34:26] [INFO] [Project reporefine.pipeline]   Attempt 1/3...
+[2026-11-28 14:34:27] [INFO] [Project reporefine.pipeline]   [✓] Attempt 1 PASSED regression tests! Keeping refactoring.
+[2026-11-28 14:34:27] [INFO] [Project reporefine.pipeline] [Stage 4/5] Re-analysing working copy for AFTER metrics...
+[2026-11-28 14:34:27] [INFO] [Project reporefine.pipeline] After metrics computed: {'average_complexity': 4.33, 'long_function_count': 2, 'remaining_smells': 5}
+[2026-11-28 14:34:27] [INFO] [Project reporefine.pipeline] [Stage 5/5] Exporting refactored files to data\outputs\9...
+[2026-11-28 14:34:27] [INFO] [Project reporefine.pipeline] [✓] Pipeline complete! Refactored: 6, Rejected: 0. Output saved in data\outputs\9

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">RepoRefine</string>
+    <string name="title_activity_main">RepoRefine</string>
+    <string name="package_name">com.reporefine.app</string>
+    <string name="custom_url_scheme">com.reporefine.app</string>
+</resources>

@@ -1,0 +1,8 @@
+{
+  "appId": "com.reporefine.app",
+  "appName": "RepoRefine",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  }
+}
