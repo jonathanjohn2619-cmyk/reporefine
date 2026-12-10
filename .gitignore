@@ -1,0 +1,26 @@
+# Environment & secrets
+.env
+
+# Local SQLite database & logs
+*.db
+*.sqlite
+*.sqlite3
+reporefine.log
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Generated pipeline outputs
+data/outputs/
+
+# IDE
+.vscode/
+.idea/
