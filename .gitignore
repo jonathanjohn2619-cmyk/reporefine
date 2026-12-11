@@ -1,6 +1,8 @@
 # Environment & secrets
 .env
-
+.env.*
+node_modules/
+dist/
 # Local SQLite database & logs
 *.db
 *.sqlite
