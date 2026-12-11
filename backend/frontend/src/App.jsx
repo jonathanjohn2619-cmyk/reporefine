@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react'
 import {NavLink, Navigate, Route, Routes, useLocation, useNavigate} from 'react-router-dom'
-import {Activity, BarChart3, BookOpen, ChevronLeft, ChevronRight, CircleDot, Code2, FileBarChart2, FolderGit2, Github, History, Home, LogOut, Menu, Moon, Plus, Settings, Sparkles, Sun, X} from 'lucide-react'
+import { Activity, BarChart3, BookOpen, ChevronLeft, ChevronRight, CircleDot, Code2, FileBarChart2, FolderGit2, GitBranch, History, Home, LogOut, Menu, Moon, Plus, Settings, Sparkles, Sun, X } from "lucide-react";
 import {motion} from 'framer-motion'
 import Dashboard from './pages/Dashboard'
 import NewAnalysis from './pages/NewAnalysis'
