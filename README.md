@@ -106,3 +106,54 @@ Populate `reporefine.db` with sample refactoring runs and attempt histories:
 ```bash
 python db/seed_demo.py
 ```
+
+---
+
+## Deploying the Frontend and Backend Separately
+
+The frontend can be hosted on Vercel and the FastAPI backend on Render. Replace `<your-service>` below with your Render service hostname.
+
+### GitHub OAuth App
+
+Create or update a GitHub OAuth App at [github.com/settings/developers](https://github.com/settings/developers):
+
+- **Homepage URL:** `https://reporefine.vercel.app`
+- **Authorization callback URL:** `https://<your-service>.onrender.com/api/auth/github/callback`
+
+The callback must point to the backend, where GitHub exchanges the authorization code before the backend redirects to the frontend.
+
+### Render environment variables
+
+Set these variables for the Render backend:
+
+```text
+GITHUB_CLIENT_ID=<your GitHub OAuth client ID>
+GITHUB_CLIENT_SECRET=<your GitHub OAuth client secret>
+GITHUB_REDIRECT_URI=https://<your-service>.onrender.com/api/auth/github/callback
+FRONTEND_URL=https://reporefine.vercel.app
+SESSION_SECRET=<long random string>
+```
+
+`GITHUB_REDIRECT_URI` must exactly match the callback URL configured in the GitHub OAuth App. Generate a session secret with:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Set `SESSION_SECRET` in production. Without it, the backend uses a hardcoded development signing secret, which could let someone forge session tokens.
+
+### Vercel environment variable
+
+Set this variable for the Vercel frontend, then redeploy so Vite picks it up at build time:
+
+```text
+VITE_API_URL=https://<your-service>.onrender.com
+```
+
+Without this setting, the frontend defaults to `http://localhost:8000`.
+
+### Sessions and database storage
+
+The OAuth callback redirects to the frontend with a short-lived `?token=` query parameter. The frontend captures the token, removes it from the address bar, and sends it to the backend as a Bearer token; the cross-site `SameSite=Lax` cookie is not relied on for frontend API requests.
+
+The default SQLite database is a local file and does not survive an ephemeral Render filesystem being replaced. Use a persistent Render disk or a database service if user accounts and project history must survive redeploys. For a SQLite database on a mounted disk, set `REPOREFINE_DB_URL` to a path on that disk, for example `sqlite:////var/data/reporefine.db`. The backend reads `REPOREFINE_DB_URL`; the `DATABASE_URL` entry in the supplied `render.yaml` is not used by the current SQLite configuration.
