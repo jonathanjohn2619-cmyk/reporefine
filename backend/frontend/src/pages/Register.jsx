@@ -39,7 +39,7 @@ export default function Register() {
     <form className="auth-form" onSubmit={submit}>
       <AuthTextField label="Full name" value={form.full_name} onChange={update('full_name')} autoComplete="name" maxLength={120}/>
       <AuthTextField label="Email address" type="email" value={form.email} onChange={update('email')} autoComplete="email" maxLength={254}/>
-      <AuthTextField label="Username" value={form.username} onChange={update('username')} autoComplete="username" minLength={3} maxLength={32} pattern="[A-Za-z0-9_-]+" title="Use letters, numbers, underscores, or hyphens."/>
+      <AuthTextField label="Username" value={form.username} onChange={update('username')} autoComplete="username" minLength={3} maxLength={32} pattern="[A-Za-z0-9_\\-]+" title="Use letters, numbers, underscores, or hyphens."/>
       <PasswordField label="Password (12 characters minimum)" value={form.password} onChange={update('password')} autoComplete="new-password" minLength={12}/>
       <PasswordField label="Confirm password" value={form.confirm_password} onChange={update('confirm_password')} autoComplete="new-password" minLength={12}/>
       <AuthSubmit busy={busy}>Create account <ArrowRight size={16}/></AuthSubmit>
