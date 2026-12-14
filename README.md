@@ -217,11 +217,13 @@ REQUIRE_AUTH=true
 FRONTEND_ORIGINS=https://reporefine.vercel.app
 ```
 
-The Render blueprint configures a paid `0.5c-512mb` web service and a 1 GB persistent
-disk mounted at `/var/data`; SQLite uses `/var/data/reporefine.db`. The persistent disk
-and service incur Render charges. Render generates `SESSION_SECRET` for the blueprint.
-For deployments managed outside the blueprint, generate a unique random value of at
-least 32 characters with:
+The free Render blueprint stores SQLite at `/tmp/reporefine.db`. Render free web
+services have ephemeral filesystems, so accounts, projects, and history can be lost
+when the service restarts or redeploys. This is suitable only for a temporary/demo
+deployment, not durable production use. Persistent SQLite storage requires a paid
+Render service with a disk, or a separately configured persistent database. Render
+generates `SESSION_SECRET` for the blueprint. For deployments managed outside the
+blueprint, generate a unique random value of at least 32 characters with:
 
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(48))"
