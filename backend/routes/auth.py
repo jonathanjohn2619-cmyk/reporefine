@@ -2,9 +2,7 @@
 
 import os
 from typing import Any, Dict
-from urllib.parse import urlencode
-
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import RedirectResponse
 
 from backend.crud import upsert_github_user
@@ -12,9 +10,12 @@ from backend.database import get_session
 from backend.models import User
 from backend.services.auth_service import (
     SESSION_COOKIE_NAME,
+    clear_auth_cookies,
     create_oauth_state,
     create_user_session_token,
     get_current_user,
+    revoke_session_token,
+    set_auth_cookies,
     verify_oauth_state,
 )
 from backend.services.github_service import (
@@ -74,29 +75,17 @@ def github_callback(
             avatar_url=profile.get("avatar_url"),
         )
         user_dict = user.to_dict()
-        session_token = create_user_session_token(user)
+        session_token = create_user_session_token(user, session=session)
 
     frontend_url = os.getenv("FRONTEND_URL", "").strip()
     if frontend_url and mode != "json":
-        sep = "&" if "?" in frontend_url else "?"
-        redirect_target = f"{frontend_url}{sep}{urlencode({'token': session_token})}"
-        redir = RedirectResponse(url=redirect_target, status_code=status.HTTP_302_FOUND)
-        redir.set_cookie(
-            key=SESSION_COOKIE_NAME,
-            value=session_token,
-            httponly=True,
-            samesite="lax",
-            max_age=60 * 60 * 24 * 7,
-        )
+        redir = RedirectResponse(url=frontend_url, status_code=status.HTTP_302_FOUND)
+        set_auth_cookies(redir, session_token, max_age=60 * 60 * 24 * 7)
+        redir.headers["Cache-Control"] = "no-store"
         return redir
 
-    response.set_cookie(
-        key=SESSION_COOKIE_NAME,
-        value=session_token,
-        httponly=True,
-        samesite="lax",
-        max_age=60 * 60 * 24 * 7,
-    )
+    set_auth_cookies(response, session_token, max_age=60 * 60 * 24 * 7)
+    response.headers["Cache-Control"] = "no-store"
     return {
         "access_token": session_token,
         "token_type": "bearer",
@@ -118,6 +107,11 @@ def get_me(current_user: User = Depends(get_current_user)) -> Dict[str, Any]:
     summary="Logout current user",
     description="Clears the authentication session cookie.",
 )
-def logout(response: Response) -> Dict[str, str]:
-    response.delete_cookie(key=SESSION_COOKIE_NAME)
+def logout(request: Request, response: Response) -> Dict[str, str]:
+    token = request.cookies.get(SESSION_COOKIE_NAME)
+    authorization = request.headers.get("authorization", "")
+    if not token and authorization.lower().startswith("bearer "):
+        token = authorization.partition(" ")[2].strip()
+    revoke_session_token(token)
+    clear_auth_cookies(response)
     return {"status": "logged_out", "message": "Session cleared."}

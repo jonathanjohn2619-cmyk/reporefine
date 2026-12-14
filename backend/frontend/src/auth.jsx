@@ -1,5 +1,5 @@
 import React, {createContext, useCallback, useContext, useEffect, useState} from 'react'
-import {api, getToken, setToken} from './api'
+import {api} from './api'
 
 const AuthContext = createContext(null)
 export const useAuth = () => useContext(AuthContext)
@@ -9,17 +9,7 @@ export function AuthProvider({children}) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // The backend callback redirects to FRONTEND_URL?token=...; capture it, then strip it from the URL.
-    const params = new URLSearchParams(window.location.search)
-    const incoming = params.get('token')
-    if (incoming) {
-      setToken(incoming)
-      params.delete('token')
-      const qs = params.toString()
-      window.history.replaceState({}, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash)
-    }
-    if (!getToken()) { setLoading(false); return }
-    api.me().then(r => setUser(r.user)).catch(() => setToken(null)).finally(() => setLoading(false))
+    api.me().then(r => setUser(r.user)).catch(() => setUser(null)).finally(() => setLoading(false))
   }, [])
 
   const login = useCallback(async () => {
@@ -27,11 +17,19 @@ export function AuthProvider({children}) {
     window.location.href = auth_url
   }, [])
 
-  const logout = useCallback(async () => {
-    try { await api.logout() } catch {}
-    setToken(null)
-    setUser(null)
+  const loginWithPassword = useCallback(async (credentials) => {
+    const result = await api.login(credentials)
+    setUser(result.user)
+    return result.user
   }, [])
 
-  return <AuthContext.Provider value={{user, loading, login, logout}}>{children}</AuthContext.Provider>
+  const logout = useCallback(async () => {
+    try {
+      await api.logout()
+    } finally {
+      setUser(null)
+    }
+  }, [])
+
+  return <AuthContext.Provider value={{user, loading, login, loginWithPassword, logout}}>{children}</AuthContext.Provider>
 }

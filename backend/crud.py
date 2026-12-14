@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 try:
     from .models import (
         Attempt,
+        GitHubCredential,
         Metrics,
         Project,
         Run,
@@ -23,6 +24,7 @@ try:
 except ImportError:
     from backend.models import (
         Attempt,
+        GitHubCredential,
         Metrics,
         Project,
         Run,
@@ -70,7 +72,6 @@ def upsert_github_user(
             name=name,
             email=email,
             avatar_url=avatar_url,
-            access_token=access_token,
         )
         session.add(user)
     else:
@@ -79,11 +80,23 @@ def upsert_github_user(
         if email is not None:
             user.email = email
         user.avatar_url = avatar_url
-        user.access_token = access_token
         user.updated_at = datetime.now(timezone.utc)
+    session.flush()
+    credential = session.get(GitHubCredential, user.id)
+    if credential is None:
+        session.add(GitHubCredential(user_id=user.id, access_token=access_token))
+    else:
+        credential.access_token = access_token
+        credential.updated_at = datetime.now(timezone.utc)
     session.commit()
     session.refresh(user)
     return user
+
+
+def get_github_access_token(session: Session, user_id: int) -> Optional[str]:
+    """Return a user's GitHub credential without putting it on the User model."""
+    credential = session.get(GitHubCredential, user_id)
+    return credential.access_token if credential is not None else None
 
 
 def get_user_by_id(session: Session, user_id: int) -> Optional[User]:

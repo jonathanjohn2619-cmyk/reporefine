@@ -2,16 +2,48 @@ services:
   - type: web
     name: reporefine-api
     runtime: python
-    plan: free
+    plan: 0.5c-512mb
     buildCommand: pip install -r backend/requirements.txt
     startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
+    disk:
+      name: reporefine-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
       - key: DEMO_MODE
         value: "false"
-      - key: DATABASE_URL
-        value: sqlite:////tmp/reporefine.db
-      - key: CORS_ORIGIN_REGEX
-        value: "^https://[a-zA-Z0-9-]+\\.vercel\\.app$"
+      - key: REPOREFINE_DB_FILE
+        value: /var/data/reporefine.db
+      - key: APP_ENV
+        value: production
+      - key: REQUIRE_AUTH
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: FRONTEND_ORIGINS
+        value: https://reporefine.vercel.app
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        value: https://reporefine.vercel.app
+      - key: GITHUB_REDIRECT_URI
+        value: https://reporefine.vercel.app/api/auth/github/callback
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false

@@ -2,9 +2,10 @@
 
 import io
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
 import zipfile
 
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, status
@@ -12,6 +13,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import text
+from dotenv import load_dotenv
+
+load_dotenv()
 
 try:
     from .core.config import APP_DESCRIPTION, APP_TITLE, APP_VERSION, SUPPORTED_LANGUAGES
@@ -24,11 +28,17 @@ try:
         analysis_router,
         auth_router,
         github_router,
+        password_auth_router,
+        project_upload_router,
         refactoring_router,
         repository_router,
         validation_router,
     )
-    from .services.auth_service import get_optional_user
+    from .services.auth_service import (
+        SESSION_COOKIE_NAME,
+        get_optional_user,
+        validate_csrf,
+    )
 except ImportError:
     from backend.core.config import APP_DESCRIPTION, APP_TITLE, APP_VERSION, SUPPORTED_LANGUAGES
     from backend.core.exceptions import RepoRefineError
@@ -40,11 +50,17 @@ except ImportError:
         analysis_router,
         auth_router,
         github_router,
+        password_auth_router,
+        project_upload_router,
         refactoring_router,
         repository_router,
         validation_router,
     )
-    from backend.services.auth_service import get_optional_user
+    from backend.services.auth_service import (
+        SESSION_COOKIE_NAME,
+        get_optional_user,
+        validate_csrf,
+    )
 
 # Ensure database tables exist
 init_db()
@@ -55,14 +71,40 @@ app = FastAPI(
     version=APP_VERSION,
 )
 
-# Enable CORS for frontend UI demo
+frontend_origins = {
+    origin.strip().rstrip("/")
+    for origin in os.getenv("FRONTEND_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+    if origin.strip()
+}
+frontend_url = os.getenv("FRONTEND_URL", "").strip()
+if frontend_url:
+    parsed_frontend = urlsplit(frontend_url)
+    if parsed_frontend.scheme and parsed_frontend.netloc:
+        frontend_origins.add(f"{parsed_frontend.scheme}://{parsed_frontend.netloc}")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=sorted(frontend_origins),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(password_auth_router)
+app.include_router(project_upload_router)
+
+
+@app.middleware("http")
+async def require_csrf_for_cookie_sessions(request: Request, call_next):
+    if (
+        request.method in {"POST", "PUT", "PATCH", "DELETE"}
+        and request.cookies.get(SESSION_COOKIE_NAME)
+        and not request.headers.get("authorization", "").lower().startswith("bearer ")
+        and request.url.path != "/api/auth/logout"
+        and not validate_csrf(request)
+    ):
+        return JSONResponse(status_code=403, content={"detail": "CSRF validation failed."})
+    return await call_next(request)
 
 
 @app.exception_handler(RepoRefineError)
@@ -101,6 +143,9 @@ class ProjectResponse(BaseModel):
     finished_at: Optional[str]
     baseline_tests_passed: Optional[bool]
     notes: Optional[str]
+    smells_found: int = 0
+    refactors_accepted: int = 0
+    tests_passed: int = 0
 
 
 class StatusResponse(BaseModel):
@@ -113,10 +158,10 @@ class StatusResponse(BaseModel):
 
 
 def _require_auth_if_enabled(current_user: Optional[User]) -> None:
-    if os.getenv("REQUIRE_AUTH", "false").lower() in ("true", "1", "yes") and current_user is None:
+    if os.getenv("REQUIRE_AUTH", "true").lower() in ("true", "1", "yes") and current_user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authentication required. Please sign in with GitHub.",
+            detail="Authentication required. Please sign in.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -185,7 +230,11 @@ def api_info():
             "auth_me": "GET /api/auth/me",
             "github_repos": "GET /api/github/repos",
             "github_repo_scan": "POST /api/github/repos/{owner}/{repo}/scan",
+            "github_public_repo_inspect": "POST /api/github/public-repos/inspect",
             "github_repo_refactor": "POST /api/github/repos/{owner}/{repo}/refactor",
+            "public_repo_scan": "POST /api/github/public-repos/{owner}/{repo}/scan",
+            "project_upload": "POST /api/projects/upload",
+            "project_source_files": "GET /api/projects/{id}/source-files",
             "projects": "GET /api/projects",
         },
     }
@@ -237,7 +286,17 @@ def get_projects(current_user: Optional[User] = Depends(get_optional_user)):
             runs = list_runs(session, user_id=current_user.id)
         else:
             runs = list_runs(session, only_unowned=True)
-        return [r.to_dict() for r in runs]
+        return [
+            {
+                **run.to_dict(),
+                "smells_found": len(run.smells),
+                "refactors_accepted": sum(
+                    1 for smell in run.smells for attempt in smell.attempts if attempt.accepted
+                ),
+                "tests_passed": run.metrics.tests_passing if run.metrics else 0,
+            }
+            for run in runs
+        ]
 
 
 @app.get("/api/projects/{id}", tags=["Projects"])
@@ -258,14 +317,44 @@ def get_project_details(id: int, current_user: Optional[User] = Depends(get_opti
 
         return {
             "project": run.to_dict(),
+            "source_files": [
+                {
+                    key: value
+                    for key, value in source_file.to_dict().items()
+                    if key not in {"source_code", "refactored_code"}
+                }
+                for source_file in run.source_files
+            ],
+            "total_smells": len(run.smells),
+            "accepted_refactors": summary["accepted_attempts"],
+            "rejected_refactors": summary["rejected_attempts"],
+            "tests_passed": metrics.tests_passing if metrics else 0,
+            "tests_failed": max(0, metrics.tests_total - metrics.tests_passing) if metrics else 0,
             "smells_by_type": summary["smells_by_type"],
             "smells_by_status": summary["smells_by_status"],
             "accepted_attempts": summary["accepted_attempts"],
             "rejected_attempts": summary["rejected_attempts"],
             "attempts": summary["attempts"],
             "metrics": metrics.to_dict() if metrics else None,
-            "smells": [s.to_dict() for s in run.smells],
+            "smells": [
+                {**smell.to_dict(), "attempts": [attempt.to_dict() for attempt in smell.attempts]}
+                for smell in run.smells
+            ],
         }
+
+
+@app.get("/api/projects/{id}/source-files", tags=["Projects"])
+def get_project_source_files(id: int, current_user: Optional[User] = Depends(get_optional_user)):
+    """Return original and refactored source only to the project owner."""
+    with get_session() as session:
+        run = get_run(session, id)
+        if run is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Project with ID {id} not found.",
+            )
+        _assert_run_access(run, current_user)
+        return {"source_files": [source_file.to_dict() for source_file in run.source_files]}
 
 
 @app.get("/api/projects/{id}/status", response_model=StatusResponse, tags=["Projects"])
@@ -318,13 +407,31 @@ def get_project_status(id: int, current_user: Optional[User] = Depends(get_optio
 @app.get("/api/projects/{id}/download", tags=["Projects"])
 def download_project_refactored_zip(id: int, current_user: Optional[User] = Depends(get_optional_user)):
     """Download refactored code output as a zip archive."""
+    _require_auth_if_enabled(current_user)
     with get_session() as session:
         run = get_run(session, id)
-        if run is not None:
+        if run is None:
+            authentication_required = os.getenv("REQUIRE_AUTH", "true").lower() in (
+                "true",
+                "1",
+                "yes",
+            )
+            if current_user is not None or authentication_required:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Project with ID {id} not found.",
+                )
+            imported_files = []
+        else:
             _assert_run_access(run, current_user)
+            imported_files = [
+                (source_file.file_path, source_file.refactored_code)
+                for source_file in run.source_files
+                if source_file.refactored_code is not None
+            ]
 
     output_dir = Path("data/outputs") / str(id)
-    if not output_dir.exists():
+    if not imported_files and not output_dir.exists():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Refactored output for project {id} is not yet available or project has not completed.",
@@ -333,10 +440,25 @@ def download_project_refactored_zip(id: int, current_user: Optional[User] = Depe
     # Create zip file in-memory
     mem_file = io.BytesIO()
     with zipfile.ZipFile(mem_file, "w", zipfile.ZIP_DEFLATED) as zf:
-        for file_path in output_dir.rglob("*"):
-            if file_path.is_file():
-                arcname = file_path.relative_to(output_dir)
-                zf.write(file_path, arcname)
+        if imported_files:
+            for file_path, content in imported_files:
+                relative_path = PurePosixPath(file_path)
+                if (
+                    relative_path.is_absolute()
+                    or ".." in relative_path.parts
+                    or "\\" in file_path
+                    or ":" in file_path
+                ):
+                    raise HTTPException(
+                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                        detail="Stored project contains an unsafe source path.",
+                    )
+                zf.writestr(relative_path.as_posix(), content or "")
+        else:
+            for file_path in output_dir.rglob("*"):
+                if file_path.is_file():
+                    arcname = file_path.relative_to(output_dir)
+                    zf.write(file_path, arcname)
 
     mem_file.seek(0)
     filename = f"reporefine_project_{id}.zip"

@@ -45,14 +45,116 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, expire_on_commit=
 
 
 def init_db(target_engine: Optional[Engine] = None) -> None:
-    """Create all tables in the database and apply lightweight column migrations."""
+    """Create application tables and apply additive, data-preserving SQLite migrations."""
     eng = target_engine if target_engine is not None else engine
-    Base.metadata.create_all(bind=eng)
-    # Ensure user_id column exists on pre-existing SQLite runs tables
     with eng.begin() as conn:
-        cols = [row[1] for row in conn.execute(text("PRAGMA table_info(runs)")).fetchall()]
-        if cols and "user_id" not in cols:
-            conn.execute(text("ALTER TABLE runs ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE CASCADE"))
+        tables = {
+            row[0]
+            for row in conn.execute(
+                text("SELECT name FROM sqlite_master WHERE type='table'")
+            ).fetchall()
+        }
+        if "source_files" in tables:
+            source_columns = {
+                row[1] for row in conn.execute(text("PRAGMA table_info(source_files)")).fetchall()
+            }
+            if "run_id" not in source_columns and {"file_id", "project_id"} <= source_columns:
+                if "legacy_source_files" in tables:
+                    raise RuntimeError(
+                        "Both legacy and current source_files tables exist; refusing to overwrite legacy data."
+                    )
+                conn.execute(
+                    text("ALTER TABLE source_files RENAME TO legacy_source_files")
+                )
+
+    Base.metadata.create_all(bind=eng)
+    with eng.begin() as conn:
+        tables = {
+            row[0]
+            for row in conn.execute(
+                text("SELECT name FROM sqlite_master WHERE type='table'")
+            ).fetchall()
+        }
+        if "users" in tables:
+            user_columns = {
+                row[1] for row in conn.execute(text("PRAGMA table_info(users)")).fetchall()
+            }
+            if "access_token" in user_columns:
+                conn.execute(
+                    text(
+                        "INSERT OR REPLACE INTO github_credentials (user_id, access_token) "
+                        "SELECT id, access_token FROM users "
+                        "WHERE access_token IS NOT NULL AND access_token != ''"
+                    )
+                )
+                conn.execute(text("ALTER TABLE users DROP COLUMN access_token"))
+                user_columns.remove("access_token")
+            additions = {
+                "full_name": "VARCHAR(255)",
+                "password_hash": "VARCHAR(255)",
+                "is_active": "BOOLEAN NOT NULL DEFAULT 1",
+                "last_login": "DATETIME",
+            }
+            for column, definition in additions.items():
+                if column not in user_columns:
+                    conn.execute(text(f"ALTER TABLE users ADD COLUMN {column} {definition}"))
+            conn.execute(
+                text(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS uq_users_local_username "
+                    "ON users(lower(username)) WHERE password_hash IS NOT NULL"
+                )
+            )
+            conn.execute(
+                text(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS uq_users_local_email "
+                    "ON users(lower(email)) WHERE password_hash IS NOT NULL"
+                )
+            )
+
+        # Older RepoRefine databases used a `projects` table instead of `runs`.
+        # Keep legacy rows unowned rather than assigning or deleting user data.
+        if "projects" in tables:
+            project_columns = {
+                row[1] for row in conn.execute(text("PRAGMA table_info(projects)")).fetchall()
+            }
+            if "user_id" not in project_columns:
+                conn.execute(
+                    text(
+                        "ALTER TABLE projects ADD COLUMN user_id INTEGER "
+                        "REFERENCES users(id) ON DELETE CASCADE"
+                    )
+                )
+            conn.execute(
+                text("CREATE INDEX IF NOT EXISTS idx_projects_user_id ON projects(user_id)")
+            )
+
+        if "runs" in tables:
+            run_columns = {
+                row[1] for row in conn.execute(text("PRAGMA table_info(runs)")).fetchall()
+            }
+            if "user_id" not in run_columns:
+                conn.execute(
+                    text(
+                        "ALTER TABLE runs ADD COLUMN user_id INTEGER "
+                        "REFERENCES users(id) ON DELETE CASCADE"
+                    )
+                )
+
+        if "source_files" in tables:
+            source_columns = {
+                row[1] for row in conn.execute(text("PRAGMA table_info(source_files)")).fetchall()
+            }
+            additions = {
+                "language": "VARCHAR(50) NOT NULL DEFAULT 'python'",
+                "source_code": "TEXT",
+                "refactored_code": "TEXT",
+                "validation_passed": "BOOLEAN",
+            }
+            for column, definition in additions.items():
+                if column not in source_columns:
+                    conn.execute(
+                        text(f"ALTER TABLE source_files ADD COLUMN {column} {definition}")
+                    )
 
 
 def drop_db(target_engine: Optional[Engine] = None) -> None:

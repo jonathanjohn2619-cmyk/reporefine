@@ -1,9 +1,13 @@
 """GitHub OAuth and GitHub REST API integration service."""
 
-import base64
 import os
+import re
+import io
+import stat
 from typing import Any, Dict, List, Optional
-from urllib.parse import urlencode
+from pathlib import PurePosixPath
+from urllib.parse import quote, urlencode, urlsplit
+import zipfile
 
 import requests
 
@@ -14,6 +18,7 @@ from backend.schemas.requests import RepositoryFileInput
 GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize"
 GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token"
 GITHUB_API_BASE = "https://api.github.com"
+MAX_GITHUB_ARCHIVE_BYTES = 50_000_000
 
 IGNORED_REPO_PARTS = {
     ".venv",
@@ -98,12 +103,16 @@ def exchange_code_for_token(code: str) -> str:
     return str(data["access_token"])
 
 
-def _github_headers(access_token: str) -> Dict[str, str]:
-    return {
+def _github_headers(access_token: Optional[str]) -> Dict[str, str]:
+    headers = {
         "Authorization": f"Bearer {access_token}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "RepoRefine",
     }
+    if not access_token:
+        headers.pop("Authorization")
+    return headers
 
 
 def fetch_github_user_profile(access_token: str) -> Dict[str, Any]:
@@ -183,87 +192,441 @@ def list_user_repositories(
 
 
 def fetch_repository_source_files(
-    access_token: str,
+    access_token: Optional[str],
     owner: str,
     repo: str,
     branch: Optional[str] = None,
     max_files: int = MAX_REPO_FILES,
 ) -> Dict[str, Any]:
-    """
-    Fetch source files from a user's GitHub repository via Git Trees & Blobs API.
-    Skips virtualenvs, node_modules, caches, and oversized files.
-    """
-    headers = _github_headers(access_token)
-    repo_resp = requests.get(f"{GITHUB_API_BASE}/repos/{owner}/{repo}", headers=headers, timeout=15)
-    if repo_resp.status_code == 404:
-        raise RepoRefineError(f"Repository '{owner}/{repo}' not found or not accessible.", status_code=404)
-    if repo_resp.status_code == 401:
-        raise RepoRefineError("GitHub session expired. Please sign in again.", status_code=401)
-    if repo_resp.status_code != 200:
-        raise RepoRefineError(f"Failed to fetch repository metadata (HTTP {repo_resp.status_code}).", status_code=502)
-
-    repo_meta = repo_resp.json()
-    target_branch = branch or repo_meta.get("default_branch", "main")
-
-    tree_resp = requests.get(
-        f"{GITHUB_API_BASE}/repos/{owner}/{repo}/git/trees/{target_branch}",
-        headers=headers,
-        params={"recursive": "1"},
-        timeout=20,
+    """Fetch a bounded recursive GitHub tree and its supported UTF-8 source files."""
+    manifest = fetch_repository_manifest(
+        owner=owner,
+        repo=repo,
+        access_token=access_token,
+        branch=branch,
+        max_files=max_files,
     )
-    if tree_resp.status_code != 200:
+    selected_files = manifest["selected_files"]
+    total_source_bytes = sum(item["size"] for item in selected_files)
+    if total_source_bytes > MAX_REPO_TOTAL_CHARS:
         raise RepoRefineError(
-            f"Failed to read repository tree for '{owner}/{repo}'@{target_branch} (HTTP {tree_resp.status_code}).",
+            f"Selected repository files exceed the {MAX_REPO_TOTAL_CHARS:,}-character import limit.",
+            status_code=413,
+            error_code="repository_too_large",
+        )
+
+    archive_url = (
+        f"{GITHUB_API_BASE}/repos/{quote(owner, safe='')}/{quote(repo, safe='')}"
+        f"/zipball/{quote(manifest['commit_sha'], safe='')}"
+    )
+    response = _github_get(
+        archive_url,
+        headers=_github_headers(access_token),
+        timeout=30,
+        context=f"source archive for '{owner}/{repo}'",
+        stream=True,
+    )
+    archive_size = 0
+    archive_bytes = io.BytesIO()
+    content_length = response.headers.get("Content-Length")
+    if content_length and content_length.isdigit() and int(content_length) > MAX_GITHUB_ARCHIVE_BYTES:
+        response.close()
+        raise RepoRefineError(
+            f"The GitHub repository archive exceeds the {MAX_GITHUB_ARCHIVE_BYTES // 1_000_000} MB download limit.",
+            status_code=413,
+            error_code="github_archive_too_large",
+        )
+    try:
+        for chunk in response.iter_content(chunk_size=64 * 1024):
+            archive_size += len(chunk)
+            if archive_size > MAX_GITHUB_ARCHIVE_BYTES:
+                raise RepoRefineError(
+                    f"The GitHub repository archive exceeds the {MAX_GITHUB_ARCHIVE_BYTES // 1_000_000} MB download limit.",
+                    status_code=413,
+                    error_code="github_archive_too_large",
+                )
+            archive_bytes.write(chunk)
+    except requests.RequestException as exc:
+        raise RepoRefineError(
+            f"Network error while downloading '{owner}/{repo}' from GitHub. Try again.",
             status_code=502,
-        )
+            error_code="github_network_error",
+        ) from exc
+    finally:
+        response.close()
 
-    tree_items = tree_resp.json().get("tree", [])
-    candidate_blobs: List[Dict[str, Any]] = []
-    for entry in tree_items:
-        if entry.get("type") != "blob":
-            continue
-        path = str(entry.get("path", ""))
-        parts = set(path.split("/"))
-        if parts & IGNORED_REPO_PARTS:
-            continue
-        # Prioritize Python files and skip large binaries (> 200 KB)
-        if entry.get("size", 0) > 200_000:
-            continue
-        if path.endswith((".py", ".pyw")):
-            candidate_blobs.append(entry)
-
-    selected = candidate_blobs[: min(max_files, MAX_REPO_FILES)]
+    requested_paths = {item["path"]: item for item in selected_files}
     files: List[RepositoryFileInput] = []
-    total_chars = 0
+    total_extracted_bytes = 0
+    seen_paths = set()
+    try:
+        with zipfile.ZipFile(archive_bytes) as archive:
+            for entry in archive.infolist():
+                if entry.is_dir():
+                    continue
+                entry_path = PurePosixPath(entry.filename)
+                if entry_path.is_absolute() or ".." in entry_path.parts or len(entry_path.parts) < 2:
+                    continue
+                path = PurePosixPath(*entry_path.parts[1:]).as_posix()
+                item = requested_paths.get(path)
+                if item is None:
+                    continue
+                if path in seen_paths:
+                    raise RepoRefineError(
+                        f"GitHub archive contains duplicate source path '{path}'.",
+                        status_code=502,
+                        error_code="github_invalid_archive",
+                    )
+                seen_paths.add(path)
+                if stat.S_ISLNK(entry.external_attr >> 16):
+                    raise RepoRefineError(
+                        f"GitHub archive contains a symbolic link at '{path}'.",
+                        status_code=422,
+                        error_code="unsafe_repository_file",
+                    )
+                if entry.file_size > MAX_REPO_TOTAL_CHARS:
+                    raise RepoRefineError(
+                        f"GitHub source file '{path}' exceeds the per-file import limit.",
+                        status_code=413,
+                        error_code="repository_too_large",
+                    )
+                total_extracted_bytes += entry.file_size
+                if total_extracted_bytes > MAX_REPO_TOTAL_CHARS:
+                    raise RepoRefineError(
+                        f"Selected repository files exceed the {MAX_REPO_TOTAL_CHARS:,}-character import limit.",
+                        status_code=413,
+                        error_code="repository_too_large",
+                    )
+                try:
+                    content_bytes = archive.read(entry)
+                except (RuntimeError, NotImplementedError) as exc:
+                    raise RepoRefineError(
+                        f"Unable to read GitHub source file '{path}' from the archive.",
+                        status_code=502,
+                        error_code="github_invalid_archive",
+                    ) from exc
+                try:
+                    content = content_bytes.decode("utf-8")
+                except UnicodeDecodeError as exc:
+                    raise RepoRefineError(
+                        f"GitHub source file '{path}' is not valid UTF-8 text.",
+                        status_code=422,
+                        error_code="invalid_source_encoding",
+                    ) from exc
+                if "\x00" in content:
+                    raise RepoRefineError(
+                        f"GitHub source file '{path}' contains binary data, not Python source.",
+                        status_code=422,
+                        error_code="invalid_source_content",
+                    )
+                files.append(RepositoryFileInput(path=path, content=content, language="python"))
+    except zipfile.BadZipFile as exc:
+        raise RepoRefineError(
+            f"GitHub returned an invalid source archive for '{owner}/{repo}'.",
+            status_code=502,
+            error_code="github_invalid_archive",
+        ) from exc
 
-    for blob in selected:
-        blob_sha = blob["sha"]
-        blob_resp = requests.get(
-            f"{GITHUB_API_BASE}/repos/{owner}/{repo}/git/blobs/{blob_sha}",
-            headers=headers,
-            timeout=15,
+    found_paths = {item.path for item in files}
+    missing_paths = requested_paths.keys() - found_paths
+    if missing_paths:
+        missing_path = sorted(missing_paths)[0]
+        raise RepoRefineError(
+            f"GitHub archive did not include source file '{missing_path}'.",
+            status_code=502,
+            error_code="github_archive_missing_file",
         )
-        if blob_resp.status_code != 200:
-            continue
-        blob_data = blob_resp.json()
-        raw_content = blob_data.get("content", "")
-        encoding = blob_data.get("encoding", "base64")
-        try:
-            if encoding == "base64":
-                text = base64.b64decode(raw_content).decode("utf-8")
-            else:
-                text = str(raw_content)
-        except Exception:
-            continue
 
-        if total_chars + len(text) > MAX_REPO_TOTAL_CHARS:
-            break
-        total_chars += len(text)
-        files.append(RepositoryFileInput(path=blob["path"], content=text, language="python"))
-
+    if not files:
+        raise RepoRefineError(
+            f"GitHub repository '{owner}/{repo}' contains no supported Python source files.",
+            status_code=422,
+            error_code="no_supported_files",
+        )
     return {
-        "full_name": repo_meta.get("full_name", f"{owner}/{repo}"),
-        "branch": target_branch,
-        "total_python_files_found": len(candidate_blobs),
+        "full_name": manifest["full_name"],
+        "branch": manifest["branch"],
+        "total_python_files_found": manifest["total_python_files_found"],
+        "files_truncated": manifest["files_truncated"],
         "files": files,
     }
+
+
+def normalize_github_repository_url(value: str) -> Dict[str, str]:
+    """Validate supported GitHub HTTPS repository URLs and return normalized parts."""
+    if not isinstance(value, str) or not value.strip() or len(value) > 2048:
+        raise RepoRefineError(
+            "Enter a valid GitHub repository URL.",
+            status_code=422,
+            error_code="invalid_github_url",
+        )
+    try:
+        parsed = urlsplit(value.strip())
+        port = parsed.port
+    except ValueError as exc:
+        raise RepoRefineError(
+            "The GitHub repository URL is malformed.",
+            status_code=422,
+            error_code="invalid_github_url",
+        ) from exc
+    if (
+        parsed.scheme.lower() != "https"
+        or (parsed.hostname or "").lower() not in {"github.com", "www.github.com"}
+        or parsed.username
+        or parsed.password
+        or port not in (None, 443)
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise RepoRefineError(
+            "Use an HTTPS GitHub URL in the form https://github.com/owner/repository.",
+            status_code=422,
+            error_code="invalid_github_url",
+        )
+    parts = [part for part in parsed.path.strip("/").split("/") if part]
+    if len(parts) != 2:
+        raise RepoRefineError(
+            "Use a repository URL with exactly an owner and repository name.",
+            status_code=422,
+            error_code="invalid_github_url",
+        )
+    owner, repo = parts
+    if repo.lower().endswith(".git"):
+        repo = repo[:-4]
+    if (
+        not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?", owner)
+        or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", repo)
+        or repo in {".", ".."}
+    ):
+        raise RepoRefineError(
+            "The owner or repository name in that GitHub URL is invalid.",
+            status_code=422,
+            error_code="invalid_github_url",
+        )
+    return {"owner": owner, "repo": repo, "url": f"https://github.com/{owner}/{repo}"}
+
+
+def inspect_github_repository_url(value: str) -> Dict[str, Any]:
+    """Inspect repository metadata and its recursive tree without downloading source."""
+    normalized = normalize_github_repository_url(value)
+    manifest = fetch_repository_manifest(
+        owner=normalized["owner"],
+        repo=normalized["repo"],
+        access_token=None,
+    )
+    return {
+        "repository": manifest["full_name"],
+        "repository_url": normalized["url"],
+        "branch": manifest["branch"],
+        "files_detected": len(manifest["selected_files"]),
+        "total_supported_files": manifest["total_python_files_found"],
+        "files_truncated": manifest["files_truncated"],
+        "languages_detected": {"python": len(manifest["selected_files"])},
+        "files": [
+            {"path": item["path"], "language": "python"}
+            for item in manifest["selected_files"]
+        ],
+    }
+
+
+def fetch_repository_manifest(
+    owner: str,
+    repo: str,
+    access_token: Optional[str],
+    branch: Optional[str] = None,
+    max_files: int = MAX_REPO_FILES,
+) -> Dict[str, Any]:
+    """Fetch repository metadata and a recursive tree using GitHub's REST API."""
+    headers = _github_headers(access_token)
+    repo_url = f"{GITHUB_API_BASE}/repos/{quote(owner, safe='')}/{quote(repo, safe='')}"
+    metadata = _github_json_get(repo_url, headers, 15, f"repository '{owner}/{repo}'")
+    target_branch = branch or metadata.get("default_branch")
+    if not isinstance(target_branch, str) or not target_branch.strip():
+        raise RepoRefineError(
+            f"GitHub did not report a default branch for '{owner}/{repo}'.",
+            status_code=502,
+            error_code="github_invalid_metadata",
+        )
+    target_branch = target_branch.strip()
+    branch_url = f"{repo_url}/branches/{quote(target_branch, safe='')}"
+    branch_data = _github_json_get(
+        branch_url, headers, 15, f"branch '{target_branch}' in '{owner}/{repo}'"
+    )
+    commit_sha = branch_data.get("commit", {}).get("sha")
+    if not isinstance(commit_sha, str) or not commit_sha:
+        raise RepoRefineError(
+            f"GitHub did not return a commit for branch '{target_branch}'.",
+            status_code=502,
+            error_code="github_invalid_metadata",
+        )
+    tree_sha = branch_data.get("commit", {}).get("commit", {}).get("tree", {}).get("sha")
+    if not isinstance(tree_sha, str) or not tree_sha:
+        raise RepoRefineError(
+            f"GitHub did not return a tree for branch '{target_branch}'.",
+            status_code=502,
+            error_code="github_invalid_metadata",
+        )
+    tree_url = f"{GITHUB_API_BASE}/repos/{quote(owner, safe='')}/{quote(repo, safe='')}/git/trees/{quote(tree_sha, safe='')}"
+    tree_data = _github_json_get(
+        tree_url,
+        headers,
+        30,
+        f"the file tree for '{owner}/{repo}'",
+        params={"recursive": "1"},
+    )
+    if tree_data.get("truncated"):
+        raise RepoRefineError(
+            f"The GitHub repository tree for '{owner}/{repo}' is too large to import completely.",
+            status_code=413,
+            error_code="github_tree_too_large",
+        )
+    tree_items = tree_data.get("tree")
+    if not isinstance(tree_items, list):
+        raise RepoRefineError(
+            f"GitHub returned an invalid file tree for '{owner}/{repo}'.",
+            status_code=502,
+            error_code="github_invalid_tree",
+        )
+
+    ignored_parts = {part.casefold() for part in IGNORED_REPO_PARTS}
+    candidates = []
+    for entry in tree_items:
+        path = entry.get("path")
+        if entry.get("type") != "blob" or not isinstance(path, str):
+            continue
+        if not path.lower().endswith((".py", ".pyw")):
+            continue
+        if any(part.casefold() in ignored_parts for part in path.split("/")):
+            continue
+        relative_path = PurePosixPath(path)
+        if (
+            relative_path.is_absolute()
+            or ".." in relative_path.parts
+            or "\\" in path
+            or ":" in path
+            or len(path) > 500
+        ):
+            raise RepoRefineError(
+                f"GitHub returned an unsafe or overlong source path: '{path[:100]}'.",
+                status_code=502,
+                error_code="github_unsafe_path",
+            )
+        size = entry.get("size", 0)
+        if type(size) is not int or size < 0:
+            raise RepoRefineError(
+                f"GitHub returned an invalid size for source file '{path}'.",
+                status_code=502,
+                error_code="github_invalid_tree",
+            )
+        if size > 1_000_000:
+            continue
+        candidates.append({"path": path, "size": size})
+
+    if not candidates:
+        raise RepoRefineError(
+            f"GitHub repository '{owner}/{repo}' contains no supported Python source files.",
+            status_code=422,
+            error_code="no_supported_files",
+        )
+    selected = candidates[: min(max(max_files, 1), MAX_REPO_FILES)]
+    return {
+        "full_name": metadata.get("full_name", f"{owner}/{repo}"),
+        "branch": target_branch,
+        "commit_sha": commit_sha,
+        "total_python_files_found": len(candidates),
+        "files_truncated": len(candidates) > len(selected),
+        "selected_files": selected,
+    }
+
+
+def _github_get(
+    url: str,
+    headers: Dict[str, str],
+    timeout: int,
+    context: str,
+    params: Optional[Dict[str, str]] = None,
+    stream: bool = False,
+):
+    try:
+        response = requests.get(
+            url,
+            headers=headers,
+            params=params,
+            timeout=timeout,
+            stream=stream,
+        )
+    except requests.RequestException as exc:
+        raise RepoRefineError(
+            f"Network error while fetching {context} from GitHub. Check the connection and try again.",
+            status_code=502,
+            error_code="github_network_error",
+        ) from exc
+    if response.status_code == 404:
+        response.close()
+        raise RepoRefineError(
+            f"GitHub could not find {context}. The repository may be private or the name may be incorrect.",
+            status_code=404,
+            error_code="github_not_found",
+        )
+    if response.status_code == 401:
+        response.close()
+        raise RepoRefineError(
+            "GitHub authorization failed. Sign in again or use a public repository.",
+            status_code=401,
+            error_code="github_unauthorized",
+        )
+    if response.status_code in {403, 429}:
+        if response.headers.get("X-RateLimit-Remaining") == "0" or response.status_code == 429:
+            response.close()
+            raise RepoRefineError(
+                "GitHub API rate limit reached. Wait briefly and try importing the repository again.",
+                status_code=429,
+                error_code="github_rate_limited",
+                details={"retry_after": response.headers.get("Retry-After")},
+            )
+        response.close()
+        raise RepoRefineError(
+            f"GitHub denied access to {context}. The repository may be private or unavailable.",
+            status_code=403,
+            error_code="github_forbidden",
+        )
+    if response.status_code >= 500:
+        response.close()
+        raise RepoRefineError(
+            f"GitHub is temporarily unavailable while fetching {context} (HTTP {response.status_code}).",
+            status_code=502,
+            error_code="github_unavailable",
+        )
+    if response.status_code < 200 or response.status_code >= 300:
+        response.close()
+        raise RepoRefineError(
+            f"GitHub returned HTTP {response.status_code} while fetching {context}.",
+            status_code=502,
+            error_code="github_api_error",
+        )
+    return response
+
+
+def _github_json_get(
+    url: str,
+    headers: Dict[str, str],
+    timeout: int,
+    context: str,
+    params: Optional[Dict[str, str]] = None,
+) -> Dict[str, Any]:
+    response = _github_get(url, headers, timeout, context, params=params)
+    try:
+        data = response.json()
+    except ValueError as exc:
+        raise RepoRefineError(
+            f"GitHub returned invalid metadata for {context}.",
+            status_code=502,
+            error_code="github_invalid_response",
+        ) from exc
+    if not isinstance(data, dict):
+        raise RepoRefineError(
+            f"GitHub returned invalid metadata for {context}.",
+            status_code=502,
+            error_code="github_invalid_response",
+        )
+    return data

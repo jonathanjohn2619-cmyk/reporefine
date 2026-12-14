@@ -70,17 +70,20 @@ def utc_now() -> datetime:
 
 
 class User(Base):
-    """Represents an authenticated GitHub OAuth user."""
+    """Represents a RepoRefine account, authenticated locally or with GitHub."""
 
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    github_id: Mapped[int] = mapped_column(Integer, unique=True, nullable=False, index=True)
+    github_id: Mapped[Optional[int]] = mapped_column(Integer, unique=True, nullable=True, index=True)
     username: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     avatar_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
-    access_token: Mapped[str] = mapped_column(Text, nullable=False)
+    full_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    password_hash: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1", nullable=False)
+    last_login: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=utc_now,
@@ -103,17 +106,84 @@ class User(Base):
     )
 
     def to_dict(self) -> Dict[str, Any]:
-        """Return safe public user profile (never exposes access_token)."""
+        """Return the public user profile without credential data."""
         return {
             "id": self.id,
             "github_id": self.github_id,
             "username": self.username,
-            "name": self.name,
+            "name": self.full_name or self.name,
+            "full_name": self.full_name or self.name,
             "email": self.email,
             "avatar_url": self.avatar_url,
+            "is_active": self.is_active,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+            "last_login": self.last_login.isoformat() if self.last_login else None,
         }
+
+
+class GitHubCredential(Base):
+    """Keep the GitHub OAuth credential separate from the user profile."""
+
+    __tablename__ = "github_credentials"
+
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    access_token: Mapped[str] = mapped_column(Text, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class AuthSession(Base):
+    """Persist only a hash of each JWT identifier for revocation."""
+
+    __tablename__ = "auth_sessions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    jti_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, server_default=func.now(), nullable=False
+    )
+
+
+class PasswordReset(Base):
+    """Single-use, time-limited password reset challenge."""
+
+    __tablename__ = "password_resets"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, server_default=func.now(), nullable=False
+    )
+
+
+class LoginAttempt(Base):
+    """Database-backed login throttling without storing submitted credentials."""
+
+    __tablename__ = "auth_login_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    identity_hash: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    attempted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, server_default=func.now(), nullable=False, index=True
+    )
 
 
 class Run(Base):
@@ -204,7 +274,7 @@ Project = Run
 
 
 class SourceFile(Base):
-    """Represents a python source file scanned in a project."""
+    """Source snapshot and static-analysis result for a repository file."""
 
     __tablename__ = "source_files"
 
@@ -216,6 +286,12 @@ class SourceFile(Base):
         index=True,
     )
     file_path: Mapped[str] = mapped_column(String(500), nullable=False)
+    language: Mapped[str] = mapped_column(
+        String(50), default="python", server_default="python", nullable=False
+    )
+    source_code: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    refactored_code: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    validation_passed: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True)
     lines_of_code: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     ast_parsed: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -241,6 +317,10 @@ class SourceFile(Base):
             "id": self.id,
             "run_id": self.run_id,
             "file_path": self.file_path,
+            "language": self.language,
+            "source_code": self.source_code,
+            "refactored_code": self.refactored_code,
+            "validation_passed": self.validation_passed,
             "lines_of_code": self.lines_of_code,
             "ast_parsed": self.ast_parsed,
             "error_message": self.error_message,

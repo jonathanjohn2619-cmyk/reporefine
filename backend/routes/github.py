@@ -2,18 +2,29 @@
 
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, Query
+import re
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from backend.crud import create_run, finish_run, save_metrics
+from backend.crud import get_github_access_token
 from backend.database import get_session
-from backend.models import RunStatus, User
-from backend.schemas.responses import RepositoryAnalyzeResponse, RepositoryRefactorResponse
+from backend.models import User
+from backend.schemas.responses import RepositoryRefactorResponse
 from backend.services.auth_service import get_current_user
-from backend.services.github_service import fetch_repository_source_files, list_user_repositories
-from backend.services.repository_service import analyze_repository_files, refactor_repository_files
+from backend.services.github_service import (
+    fetch_repository_source_files,
+    inspect_github_repository_url,
+    list_user_repositories,
+)
+from backend.services.import_pipeline import run_import_pipeline
 
 router = APIRouter(prefix="/api/github", tags=["GitHub Repositories"])
+_REPOSITORY_PART = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
+
+
+def _user_github_token(user: User) -> Optional[str]:
+    with get_session() as session:
+        return get_github_access_token(session, user.id)
 
 
 class GitHubScanRequest(BaseModel):
@@ -25,6 +36,21 @@ class GitHubRefactorRequest(BaseModel):
     branch: Optional[str] = Field(default=None, description="Branch to refactor (defaults to repository default branch)")
     operations: Optional[List[str]] = Field(default=None, description="Refactoring operation IDs to apply")
     validate_results: bool = Field(default=True, description="Validate refactored files")
+
+
+class GitHubInspectRequest(BaseModel):
+    repository_url: str = Field(..., min_length=1, max_length=2048)
+
+
+@router.post(
+    "/public-repos/inspect",
+    summary="Validate and inspect a public GitHub repository",
+)
+def inspect_public_repository(
+    req: GitHubInspectRequest,
+    _current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    return inspect_github_repository_url(req.repository_url)
 
 
 @router.get(
@@ -40,7 +66,7 @@ def get_my_github_repos(
     current_user: User = Depends(get_current_user),
 ) -> Dict[str, Any]:
     repos = list_user_repositories(
-        access_token=current_user.access_token,
+        access_token=_user_github_token(current_user),
         page=page,
         per_page=per_page,
         visibility=visibility,
@@ -52,6 +78,38 @@ def get_my_github_repos(
         "page": page,
         "repositories": repos,
     }
+
+
+def _scan_and_save(owner: str, repo: str, req: GitHubScanRequest, user: User, access_token: Optional[str]):
+    if (
+        not _REPOSITORY_PART.fullmatch(owner)
+        or not _REPOSITORY_PART.fullmatch(repo)
+        or owner in {".", ".."}
+        or repo in {".", ".."}
+    ):
+        raise HTTPException(status_code=422, detail="Invalid GitHub repository name.")
+    fetched = fetch_repository_source_files(
+        access_token=access_token,
+        owner=owner,
+        repo=repo,
+        branch=req.branch,
+    )
+    result = run_import_pipeline(
+        user_id=user.id,
+        repository_name=fetched["full_name"],
+        repo_path=f"github://{fetched['full_name']}",
+        branch_name=fetched["branch"],
+        files=fetched["files"],
+        save_run=req.save_run,
+    )
+    result.update({
+        "owner": user.username,
+        "repository": fetched["full_name"],
+        "branch": fetched["branch"],
+        "total_python_files_found": fetched["total_python_files_found"],
+        "files_truncated": fetched.get("files_truncated", False),
+    })
+    return result
 
 
 @router.post(
@@ -69,44 +127,21 @@ def scan_github_repository(
     current_user: User = Depends(get_current_user),
 ) -> Dict[str, Any]:
     body = req or GitHubScanRequest()
-    fetched = fetch_repository_source_files(
-        access_token=current_user.access_token,
-        owner=owner,
-        repo=repo,
-        branch=body.branch,
-    )
-    analysis: RepositoryAnalyzeResponse = analyze_repository_files(
-        repository_name=fetched["full_name"],
-        files=fetched["files"],
-    )
+    return _scan_and_save(owner, repo, body, current_user, _user_github_token(current_user))
 
-    project_id: Optional[int] = None
-    if body.save_run:
-        with get_session() as session:
-            run = create_run(
-                session=session,
-                repo_path=f"github://{fetched['full_name']}",
-                branch_name=fetched["branch"],
-                notes=analysis.summary,
-                user_id=current_user.id,
-            )
-            save_metrics(
-                session=session,
-                run_id=run.id,
-                avg_complexity_before=analysis.repository_metrics.avg_complexity,
-                duplicate_lines_before=analysis.repository_metrics.duplicate_lines,
-            )
-            finish_run(session=session, run_id=run.id, status=RunStatus.COMPLETED)
-            project_id = run.id
 
-    return {
-        "project_id": project_id,
-        "owner": current_user.username,
-        "repository": fetched["full_name"],
-        "branch": fetched["branch"],
-        "total_python_files_found": fetched["total_python_files_found"],
-        "analysis": analysis.model_dump(),
-    }
+@router.post(
+    "/public-repos/{owner}/{repo}/scan",
+    summary="Analyze a public GitHub repository for an authenticated account",
+)
+def scan_public_github_repository(
+    owner: str,
+    repo: str,
+    req: Optional[GitHubScanRequest] = None,
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    """Fetch only public GitHub data and associate the saved analysis with the caller."""
+    return _scan_and_save(owner, repo, req or GitHubScanRequest(), current_user, None)
 
 
 @router.post(
@@ -126,7 +161,7 @@ def refactor_github_repository(
 ) -> RepositoryRefactorResponse:
     body = req or GitHubRefactorRequest()
     fetched = fetch_repository_source_files(
-        access_token=current_user.access_token,
+        access_token=_user_github_token(current_user),
         owner=owner,
         repo=repo,
         branch=body.branch,

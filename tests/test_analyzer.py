@@ -1,5 +1,6 @@
 """Tests for Module 1: Code Smell Analyzer."""
 
+import ast
 import os
 from pathlib import Path
 import pytest
@@ -178,3 +179,19 @@ def test_analyze_project(session: Session, sample_code_dir: Path):
     assert broken_file.ast_parsed is False
     assert broken_file.error_message is not None
     assert "SyntaxError" in broken_file.error_message
+
+
+def test_normalize_function_ast_does_not_mutate_nested_function_locations():
+    source = (
+        "def outer():\n"
+        "    if True:\n"
+        "        def nested():\n"
+        "            return 1\n"
+        "        return nested()\n"
+    )
+    tree = ast.parse(source)
+    original_dump = ast.dump(tree, include_attributes=True)
+
+    normalize_function_ast(tree.body[0])
+
+    assert ast.dump(tree, include_attributes=True) == original_dump

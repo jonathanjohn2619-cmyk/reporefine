@@ -1,6 +1,7 @@
 """AST Code Smell Analyzer for RepoRefine."""
 
 import ast
+import copy
 from dataclasses import dataclass
 import logging
 from pathlib import Path
@@ -109,7 +110,7 @@ def normalize_function_ast(node: Union[ast.FunctionDef, ast.AsyncFunctionDef]) -
     """Produce a canonical string dump of a function AST ignoring names and docstrings."""
     try:
         normalizer = ASTNormalizer()
-        normalized = normalizer.visit(node)
+        normalized = normalizer.visit(copy.deepcopy(node))
         return ast.dump(normalized, annotate_fields=False, include_attributes=False)
     except Exception:
         return ""

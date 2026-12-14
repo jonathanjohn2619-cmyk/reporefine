@@ -1,6 +1,18 @@
 {
   "rewrites": [
     {
+      "source": "/auth/:path*",
+      "destination": "https://reporefine-api.onrender.com/auth/:path*"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://reporefine-api.onrender.com/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://reporefine-api.onrender.com/health"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
